@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "(printf '{\"message\":\"Claude Code finished (%s)\",\"sound\":\"Pop\",\"folder\":\"%s\",\"ssh\":false}' \"$(basename \"$PWD\")\" \"$(basename \"$PWD\")\" | curl -s -m 2 -X POST -H 'Content-type: application/json' -d @- http://localhost:19418 &) &",
+            "command": "(d=\"$PWD\"; while [ \"$d\" != / ] && ! find \"$d\" -maxdepth 1 -name '*.code-workspace' -print -quit 2>/dev/null | grep -q .; do d=$(dirname \"$d\"); done; [ \"$d\" = / ] && d=\"$PWD\"; n=$(basename \"$d\"); printf '{\"message\":\"Claude Code finished (%s)\",\"sound\":\"Pop\",\"folder\":\"%s\",\"ssh\":false}' \"$n\" \"$n\" | curl -s -m 2 -X POST -H 'Content-type: application/json' -d @- http://localhost:19418 &) &",
             "timeout": 5
           }
         ]
@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "(printf '{\"message\":\"Claude Code needs input (%s)\",\"sound\":\"Pop\",\"folder\":\"%s\",\"ssh\":false}' \"$(basename \"$PWD\")\" \"$(basename \"$PWD\")\" | curl -s -m 2 -X POST -H 'Content-type: application/json' -d @- http://localhost:19418 &) &",
+            "command": "(d=\"$PWD\"; while [ \"$d\" != / ] && ! find \"$d\" -maxdepth 1 -name '*.code-workspace' -print -quit 2>/dev/null | grep -q .; do d=$(dirname \"$d\"); done; [ \"$d\" = / ] && d=\"$PWD\"; n=$(basename \"$d\"); printf '{\"message\":\"Claude Code needs input (%s)\",\"sound\":\"Pop\",\"folder\":\"%s\",\"ssh\":false}' \"$n\" \"$n\" | curl -s -m 2 -X POST -H 'Content-type: application/json' -d @- http://localhost:19418 &) &",
             "timeout": 5
           }
         ]
