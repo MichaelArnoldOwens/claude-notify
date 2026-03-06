@@ -134,6 +134,8 @@ Bind a key to switch between Cursor windows:
 - Window title must contain the folder name
 - Check: the folder name comes from `basename "$PWD"` where Claude Code runs
 - For SSH: window title must also contain "[SSH"
+- **Important:** Workspace files MUST be named after the branch slug (e.g., `wenjun-my-feature.code-workspace`, NOT `task.code-workspace`). If all workspace files are named `task.code-workspace`, every window has the same title and the switcher can't distinguish them. If you use the `task` CLI, make sure `cmd_open` creates `$(slug "$branch").code-workspace`. Rename any old `task.code-workspace` files in existing worktrees.
+- Banner click only works from **outside Cursor** (Slack, Chrome, etc.). Within Cursor, use `Alt+`` to switch windows — this is a macOS limitation where notification clicks can't raise a specific window of the already-focused app.
 
 **Two sounds playing:**
 - Remove `afplay` from hooks if present — let `terminal-notifier` handle sound via `"sound":"Pop"`
