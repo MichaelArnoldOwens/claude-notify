@@ -1,0 +1,26 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "(printf '{\"message\":\"Claude Code finished (%s)\",\"sound\":\"Pop\",\"folder\":\"%s\",\"ssh\":false}' \"$(basename \"$PWD\")\" \"$(basename \"$PWD\")\" | curl -s -m 2 -X POST -H 'Content-type: application/json' -d @- http://localhost:19418 &) &",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "(printf '{\"message\":\"Claude Code needs input (%s)\",\"sound\":\"Pop\",\"folder\":\"%s\",\"ssh\":false}' \"$(basename \"$PWD\")\" \"$(basename \"$PWD\")\" | curl -s -m 2 -X POST -H 'Content-type: application/json' -d @- http://localhost:19418 &) &",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

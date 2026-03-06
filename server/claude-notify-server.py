@@ -1,0 +1,45 @@
+#!/usr/bin/env python3
+"""Tiny HTTP server that shows macOS notifications when POSTed to.
+Run on your Mac. Devbox reaches it via SSH reverse tunnel."""
+
+from http.server import HTTPServer, BaseHTTPRequestHandler
+import os
+import shutil
+import subprocess
+import json
+
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+SWITCH_SCRIPT = os.path.join(SCRIPT_DIR, "switch-cursor-window.sh")
+
+
+class Handler(BaseHTTPRequestHandler):
+    def do_POST(self):
+        length = int(self.headers.get("Content-Length", 0))
+        body = json.loads(self.rfile.read(length)) if length else {}
+        msg = body.get("message", "Claude Code needs attention")
+        sound = body.get("sound", "Glass")
+        folder = body.get("folder", "")
+        is_ssh = body.get("ssh", False)
+        subprocess.Popen(
+            [
+                shutil.which("terminal-notifier") or "/opt/homebrew/bin/terminal-notifier",
+                "-title", "Claude Code",
+                "-message", msg,
+                "-sound", sound,
+                "-execute", f'{SWITCH_SCRIPT} "{folder}" {"ssh" if is_ssh else "local"}',
+            ]
+        )
+        self.send_response(200)
+        self.end_headers()
+
+    def log_message(self, *args):
+        pass
+
+
+if __name__ == "__main__":
+    server = HTTPServer(("127.0.0.1", 19418), Handler)
+    print("Claude notify server listening on 127.0.0.1:19418")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
