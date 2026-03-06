@@ -97,6 +97,12 @@ Clicking the notification banner raises the correct Cursor window:
 
 This prevents collisions when you have both a local `code2` window and an SSH `code2 [SSH: devbox]` window.
 
+### Banner duration
+
+By default, macOS banners auto-dismiss after ~5 seconds. To make them **stay until you click/dismiss**:
+
+**System Settings → Notifications → terminal-notifier → change "Banners" to "Alerts"**
+
 ### Unique window titles
 
 For best results, give each Cursor window a unique name. If you use git worktrees with the `task` command, workspace files are named after the branch (e.g., `wenjun-feature-login.code-workspace` → window title includes "wenjun-feature-login").
