@@ -41,6 +41,52 @@ You should see a macOS banner notification. Click it to bring Cursor to front.
 
 ---
 
+## tmux Setup
+
+If you run Claude Code inside tmux, clicking the notification banner will switch to the correct tmux pane and raise your terminal app.
+
+### How it works
+
+When a hook fires, the command captures two pieces of state from the running pane:
+
+- **Socket path** — from `$TMUX` (set automatically by tmux), e.g. `/private/tmp/tmux-501/default`
+- **Pane target** — from `tmux display-message -p '#{session_name}:#{window_index}.#{pane_index}'`, e.g. `main:1.2`
+
+These are sent to the notify server. When you click the banner, `switch-tmux-pane.sh` runs:
+1. `tmux -S <socket> switch-client -t <target>` — switches to the exact pane
+2. AppleScript activates the terminal app (iTerm2, Terminal, Alacritty, or kitty)
+
+### Install
+
+Run the standard installer — it will detect tmux or ask whether you use it:
+
+```bash
+~/claude-notify/install.sh
+```
+
+To install the tmux hooks manually, copy `hooks/local-mac-tmux.json` into `~/.claude/settings.json` instead of `hooks/local-mac.json`.
+
+### Test
+
+From inside a tmux session:
+
+```bash
+SOCK=$(printf '%s' "$TMUX" | cut -d, -f1)
+TARGET=$(tmux display-message -p '#{session_name}:#{window_index}.#{pane_index}')
+curl -s -X POST -H 'Content-type: application/json' \
+  -d "{\"message\":\"test\",\"sound\":\"Pop\",\"tmux_socket\":\"$SOCK\",\"tmux_target\":\"$TARGET\"}" \
+  http://localhost:19418
+```
+
+Click the banner — it should switch to the current pane and raise your terminal app.
+
+### Limitations
+
+- The terminal app is raised by process name, not by window. If you have multiple terminal windows open, macOS will raise the most-recently-used one. This is the same limitation as the Cursor switcher when zero windows match.
+- Clicking the banner only works from **outside** your terminal app (macOS limitation — notification clicks cannot raise a specific window of the already-focused app).
+
+---
+
 ## SSH Devbox Setup
 
 This lets Claude Code running on your SSH devbox send notifications to your Mac.

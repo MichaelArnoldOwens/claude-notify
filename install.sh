@@ -15,7 +15,18 @@ fi
 
 # Determine which hooks to install
 if [ "$IS_MAC" = true ]; then
-  HOOKS_FILE="$SCRIPT_DIR/hooks/local-mac.json"
+  USE_TMUX=false
+  if command -v tmux &>/dev/null && [ -n "$TMUX" ]; then
+    USE_TMUX=true
+  else
+    read -r -p "Do you use tmux? (y/N) " tmux_answer
+    case "$tmux_answer" in [yY]*) USE_TMUX=true ;; esac
+  fi
+  if [ "$USE_TMUX" = true ]; then
+    HOOKS_FILE="$SCRIPT_DIR/hooks/local-mac-tmux.json"
+  else
+    HOOKS_FILE="$SCRIPT_DIR/hooks/local-mac.json"
+  fi
 else
   HOOKS_FILE="$SCRIPT_DIR/hooks/ssh-devbox.json"
 fi
@@ -23,6 +34,7 @@ fi
 # 1. Make scripts executable
 chmod +x "$SCRIPT_DIR/server/claude-notify-server.py" 2>/dev/null || true
 chmod +x "$SCRIPT_DIR/server/switch-cursor-window.sh" 2>/dev/null || true
+chmod +x "$SCRIPT_DIR/server/switch-tmux-pane.sh" 2>/dev/null || true
 
 # 2. Install terminal-notifier (macOS only)
 if [ "$IS_MAC" = true ] && ! command -v terminal-notifier &>/dev/null; then
