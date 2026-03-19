@@ -29,15 +29,24 @@ class Handler(BaseHTTPRequestHandler):
         else:
             execute_cmd = f'{SWITCH_SCRIPT} "{folder}" {"ssh" if is_ssh else "local"}'
 
-        subprocess.Popen(
-            [
-                shutil.which("terminal-notifier") or "/opt/homebrew/bin/terminal-notifier",
-                "-title", "Claude Code",
-                "-message", msg,
-                "-sound", sound,
-                "-execute", execute_cmd,
-            ]
+        notifier = (
+            shutil.which("terminal-notifier")
+            or (
+                "/opt/homebrew/bin/terminal-notifier"
+                if os.path.exists("/opt/homebrew/bin/terminal-notifier")
+                else None
+            )
         )
+        if notifier:
+            subprocess.Popen(
+                [
+                    notifier,
+                    "-title", "Claude Code",
+                    "-message", msg,
+                    "-sound", sound,
+                    "-execute", execute_cmd,
+                ]
+            )
         self.send_response(200)
         self.end_headers()
 
